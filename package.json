@@ -1,0 +1,31 @@
+{
+  "name": "czx-vue2-ui",
+  "version": "0.1.0",
+  "description": "CZX pagination and dialog components for Vue 2 and Element UI",
+  "license": "MIT",
+  "main": "dist/czx-ui.common.js",
+  "style": "dist/czx-ui.css",
+  "files": [
+    "dist/czx-ui.common.js",
+    "dist/czx-ui.css"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "vue": "~2.6.13",
+    "element-ui": "~2.15.6"
+  },
+  "devDependencies": {
+    "@vue/cli-service": "3.5.3",
+    "less": "3.13.1",
+    "less-loader": "5.0.0",
+    "vue": "2.6.13",
+    "vue-template-compiler": "2.6.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caizhangxuan/components.git"
+  }
+}

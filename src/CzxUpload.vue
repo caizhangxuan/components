@@ -6,8 +6,11 @@
  *  upUrl         String        上传的地址
  *  upHeader      Object        网络请求的请求头，一般是放token认证
  *  upExtraData   Object        除了文件的额外的一些字段
- *  limit         Number        文件限制数量
- *  tipText       String        提示文案，支持 {limit} 占位符
+ *  limit                   Number        文件限制数量
+ *  tipText                 String        提示文案，支持 {limit} 占位符
+ *  fileListAlreday         Array         回显文件列表
+ *  maxFileSizeMB           Number        单文件大小限制（MB，validType 为 other 时生效）
+ *  hideTriggerWhenHasFile  Boolean       有文件时隐藏上传触发器
  *
  * @return
  *  handleImgList     event     上传成功后文件列表变化
@@ -61,6 +64,18 @@ export default {
     ifDownLoad: {
       type: Boolean,
       default: false
+    },
+    fileListAlreday: {
+      type: Array,
+      default: undefined
+    },
+    maxFileSizeMB: {
+      type: Number,
+      default: 5
+    },
+    hideTriggerWhenHasFile: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -70,6 +85,17 @@ export default {
       fileList: []
     };
   },
+  watch: {
+    fileListAlreday: {
+      handler(n) {
+        if (Array.isArray(n)) {
+          this.fileList = n.slice();
+        }
+      },
+      deep: true,
+      immediate: true
+    }
+  },
   computed: {
     resolvedTipText() {
       return this.tipText.replace(/\{limit\}/g, this.limit);
@@ -77,6 +103,7 @@ export default {
   },
   methods: {
     handleRemove(file, fileList) {
+      this.fileList = fileList;
       this.$emit("fileChange", fileList);
     },
     handleBefore() {},
@@ -98,25 +125,32 @@ export default {
     },
     handleChange(file, fileList) {
       if (this.validType === "other") {
-        if (file.size / 1024 / 1024 <= 5) {
+        if (
+          !this.maxFileSizeMB ||
+          file.size / 1024 / 1024 <= this.maxFileSizeMB
+        ) {
           this.fileList = fileList.slice(-this.limit);
           this.$emit("fileChange", this.fileList);
         } else {
-          this.$message.error("单文件上传大小不能超过5M！");
+          this.$message &&
+            this.$message.error(
+              `单文件上传大小不能超过${this.maxFileSizeMB}M！`
+            );
           fileList.pop();
         }
       } else {
         const temp = file.name.substring(file.name.lastIndexOf(".") + 1);
+        const rawType = file.raw ? file.raw.type : "";
         if (
-          file.raw.type === this.validType ||
-          this.validType.indexOf(file.raw.type) > -1 ||
+          rawType === this.validType ||
+          this.validType.indexOf(rawType) > -1 ||
           this.validType.indexOf(temp) > -1
         ) {
           this.fileList = fileList.slice(-this.limit);
           this.$emit("fileChange", this.fileList);
           return true;
         } else {
-          this.$message.error("请上传正确的格式");
+          this.$message && this.$message.error("请上传正确的格式");
           fileList.pop();
           return false;
         }
@@ -133,43 +167,62 @@ export default {
 </script>
 
 <template>
-  <el-upload
-    :disabled="uploadDisabled"
-    :action="upUrl"
-    :auto-upload="false"
-    ref="upload"
-    :list-type="listTy"
-    :data="upExtraData"
-    :headers="upHeader"
-    :file-list="fileList"
-    :before-upload="handleBefore"
-    :on-remove="handleRemove"
-    :on-preview="handleFilePreview"
-    :on-success="handleSuccess"
-    :on-change="handleChange"
-    :multiple="limit > 1"
+  <div
+    :class="{
+      'czx-upload--hide-trigger': hideTriggerWhenHasFile && fileList.length > 0
+    }"
   >
-    <template v-if="listTy === 'text'">
-      <section style="display: flex; width: 100%;">
-        <el-button size="small" type="primary">点击上传</el-button>
-        <section slot="tip" class="el-upload__tip tip" v-if="uploadTip">
-          <span style="text-indent: 0.5rem">{{ resolvedTipText }}</span>
+    <el-upload
+      :disabled="uploadDisabled"
+      :action="upUrl"
+      :auto-upload="false"
+      ref="upload"
+      :list-type="listTy"
+      :data="upExtraData"
+      :headers="upHeader"
+      :file-list="fileList"
+      :before-upload="handleBefore"
+      :on-remove="handleRemove"
+      :on-preview="handleFilePreview"
+      :on-success="handleSuccess"
+      :on-change="handleChange"
+      :multiple="limit > 1"
+    >
+      <template v-if="listTy === 'text'">
+        <section style="display: flex; width: 100%;">
+          <el-button size="small" type="primary">点击上传</el-button>
+          <section slot="tip" class="el-upload__tip tip" v-if="uploadTip">
+            <span style="text-indent: 0.5rem">{{ resolvedTipText }}</span>
+          </section>
         </section>
-      </section>
-    </template>
-    <template v-if="listTy === 'picture-card'">
-      <i class="el-icon-plus" slot="default" />
-    </template>
+      </template>
+      <template v-if="listTy === 'picture-card'">
+        <i class="el-icon-plus" slot="default" />
+      </template>
 
-    <el-dialog :visible.sync="dialogVisible" append-to-body>
-      <img width="100%" :src="dialogImageUrl" alt="" />
-    </el-dialog>
-  </el-upload>
+      <el-dialog :visible.sync="dialogVisible" append-to-body>
+        <img width="100%" :src="dialogImageUrl" alt="" />
+      </el-dialog>
+    </el-upload>
+  </div>
 </template>
 
 <style scoped>
 ::v-deep .el-upload--text {
   width: 100%;
+}
+
+.czx-upload--hide-trigger ::v-deep .el-upload--text,
+.czx-upload--hide-trigger ::v-deep .el-upload--picture-card {
+  display: none;
+}
+
+.czx-upload--hide-trigger ::v-deep .el-upload-list__item {
+  margin-top: 0 !important;
+}
+
+.czx-upload--hide-trigger ::v-deep .el-upload-list__item-name {
+  margin-right: 10px;
 }
 
 .tip {

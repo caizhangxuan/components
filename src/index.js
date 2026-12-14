@@ -10,3 +10,7 @@ export { default as CzxTagSelect } from "./CzxTagSelect.vue";
 export { default as CzxVideoViewer } from "./videoViewer/main.vue";
 export { default as showVideoViewer } from "./videoViewer/index.js";
 export { default as CzxWordPreview } from "./CzxWordPreview.vue";
+export { default as CzxPdfPreview } from "./CzxPdfPreview.vue";
+export { default as CzxFilterTemplate } from "./CzxFilterTemplate.vue";
+export { default as CzxMarkdownEditor } from "./CzxMarkdownEditor.vue";
+export { default as CzxNewTree } from "./CzxNewTree.vue";

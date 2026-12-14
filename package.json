@@ -18,7 +18,9 @@
     "element-ui": "~2.15.6",
     "vxe-table": "^2.10.22",
     "xe-utils": "^3.3.0",
-    "mammoth": "^1.6.0"
+    "mammoth": "^1.6.0",
+    "vue-pdf": "^4.3.0",
+    "vditor": "^3.9.6"
   },
   "peerDependenciesMeta": {
     "vxe-table": {
@@ -28,6 +30,12 @@
       "optional": true
     },
     "mammoth": {
+      "optional": true
+    },
+    "vue-pdf": {
+      "optional": true
+    },
+    "vditor": {
       "optional": true
     }
   },
